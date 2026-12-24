@@ -1,6 +1,8 @@
+import { MAX_UPLOAD_BYTES } from '@/lib/photo-budget';
+
 export const MAX_LEAD_PHOTOS = 8;
-export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-export const MAX_TOTAL_PHOTO_BYTES = 30 * 1024 * 1024;
+export const MAX_PHOTO_BYTES = MAX_UPLOAD_BYTES;
+export const MAX_TOTAL_PHOTO_BYTES = MAX_UPLOAD_BYTES;
 
 export type ImageKind = 'jpeg' | 'png';
 

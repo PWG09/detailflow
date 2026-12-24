@@ -65,10 +65,9 @@ export async function assessVehicle(images: Uint8Array[], signal?: AbortSignal):
   signal?.addEventListener('abort', abortForwarder!);
 
   try {
-    const imageParts = images.slice(0, 4).map((bytes, index) => ({
+    const imageParts = images.slice(0, 4).map((bytes) => ({
       type: 'image_url',
       image_url: { url: `data:${mimeForImage(bytes)};base64,${Buffer.from(bytes).toString('base64')}` },
-      ...(index === 0 ? {} : {}),
     }));
 
     const response = await fetch(`${baseUrl}/chat/completions`, {

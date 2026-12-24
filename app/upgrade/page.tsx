@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 export default function UpgradePage() {
   return <main className="auth-page">
     <div className="auth-panel">
-      <a className="brand" href="/"><span className="brand-mark">DF</span> detailflow</a>
+      <Link className="brand" href="/"><span className="brand-mark">DF</span> detailflow</Link>
       <div className="kicker"><span /> trial ended</div>
       <h1>Your 14-day trial has ended.</h1>
       <p className="auth-copy">Your workspace and data are still here. Upgrade your plan to restore access to your DetailFlow dashboard and continue using your customer lead flow.</p>

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import FaqAccordion from '@/app/components/FaqAccordion';
 
 export const metadata: Metadata = {
-  title: 'FAQ | DetailFlow',
+  title: 'FAQ',
   description: 'Answers about DetailFlow quotes, payments, leads, AI, and business workspaces.',
 };
 

@@ -9,15 +9,15 @@ export async function generateMetadata({ params }: { params: Promise<{ businessS
       .select('name,description')
       .eq('slug', businessSlug)
       .maybeSingle();
-    if (!business) return { title: 'Business lead form | DetailFlow', robots: { index: false, follow: false } };
+    if (!business) return { title: 'Business lead form', robots: { index: false, follow: false } };
     return {
-      title: `Contact ${business.name} | DetailFlow`,
+      title: `Contact ${business.name}`,
       description: business.description || `Send a vehicle service request directly to ${business.name}.`,
       robots: { index: false, follow: false },
       openGraph: { title: `Contact ${business.name}`, description: business.description || `Send a vehicle service request directly to ${business.name}.`, type: 'website' },
     };
   } catch {
-    return { title: 'Business lead form | DetailFlow', robots: { index: false, follow: false } };
+    return { title: 'Business lead form', robots: { index: false, follow: false } };
   }
 }
 

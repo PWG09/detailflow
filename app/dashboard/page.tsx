@@ -22,7 +22,7 @@ export default async function Dashboard() {
 
   return <section className="dashboard-main dashboard-overview">
     <div className="dash-header">
-      <div><span className="mono eyebrow">Workspace overview</span><h1>Good morning, {firstName}.</h1><p>{business ? `Here is the latest activity from ${business.name}.` : 'Complete your workspace setup to start collecting leads.'}</p></div>
+      <div><span className="mono eyebrow">Workspace overview</span><h1>Welcome back, {firstName}.</h1><p>{business ? `Here is the latest activity from ${business.name}.` : 'Complete your workspace setup to start collecting leads.'}</p></div>
       <div className="header-actions">
         {business?.slug && <Link href={`/${business.slug}/lead`} target="_blank" className="button-secondary">Preview lead flow <ArrowRight size={15}/></Link>}
         <Link href={business?.slug ? '/dashboard/leads' : '/onboarding'} className="button-primary">{business ? 'View leads' : 'Set up workspace'} <ArrowRight size={15}/></Link>

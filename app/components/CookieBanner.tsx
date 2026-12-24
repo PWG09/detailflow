@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
@@ -46,7 +47,7 @@ export default function CookieBanner() {
       className="cookie-notice"
     >
       <div className="cookie-notice-text">
-        DetailFlow uses only essential cookies for sign-in and security. <a href="/cookies">Learn more</a>
+        DetailFlow uses only essential cookies for sign-in and security. <Link href="/cookies">Learn more</Link>
       </div>
       <button className="button-primary" type="button" onClick={dismiss} style={{ minHeight: 40 }}>Got it</button>
     </div>

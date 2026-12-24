@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
@@ -47,7 +48,7 @@ export default function LoginPage() {
     const poll = async () => {
       try {
         const response = await fetch('/api/auth/verification-status?token=' + encodeURIComponent(token), { cache: 'no-store' });
-        if (response.status === 410) {
+        if (response.status === 410 || response.status === 404 || response.status === 400) {
           setVerificationState('expired');
           if (pollRef.current) clearInterval(pollRef.current);
           return;
@@ -81,6 +82,15 @@ export default function LoginPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    try {
+      await authenticate();
+    } catch {
+      setMessage('We could not reach DetailFlow. Check your connection and try again.');
+      setBusy(false);
+    }
+  }
+
+  async function authenticate() {
     if (mode === 'register' && !fullName.trim()) {
       setMessage('Enter your name to create the account.');
       return;
@@ -172,12 +182,8 @@ export default function LoginPage() {
         .maybeSingle();
 
       if (businessError) {
-        const nextMessage = businessError.code === '42P01'
-          ? 'Your Supabase database is not initialized yet. Run the DetailFlow migration in SQL Editor.'
-          : businessError.code === '42501'
-            ? 'Your Supabase permissions are not ready. Check the Row Level Security policies.'
-            : `Signed in, but we could not load your workspace (${businessError.code || 'database error'}).`;
-        setMessage(nextMessage);
+        console.error('Workspace lookup failed:', businessError.code);
+        setMessage('You are signed in, but we could not load your workspace. Please try again in a moment.');
       } else {
         window.location.assign(isMembershipForUser(membership, userId ?? null) ? '/dashboard' : '/onboarding');
       }
@@ -188,13 +194,13 @@ export default function LoginPage() {
   if (mode === 'verify') {
     return <main className="auth-page">
       <div className="auth-panel auth-panel-verification">
-        <a className="brand" href="/"><span className="brand-mark">DF</span> detailflow</a>
+        <Link className="brand" href="/"><span className="brand-mark">DF</span> detailflow</Link>
         <div className="verification-icon"><Mail size={23}/></div>
         <div className="kicker"><span /> email verification</div>
         <h1>Check your inbox.</h1>
-        <p className="auth-copy">We sent a verification link to <strong>{email}</strong>. You can open it on your phone, another browser, or any device. This page will detect the verification automatically and continue here.</p>
+        <p className="auth-copy">{email ? <>We sent a verification link to <strong>{email}</strong>. You can open it on your phone, another browser, or any device. This page will detect the verification automatically and continue here.</> : 'We are confirming your email address. This only takes a moment.'}</p>
         <div className="verification-status" role="status" aria-live="polite">
-          {verificationState === 'waiting' ? <><Loader2 className="spin" size={18}/><div><strong>Waiting for verification</strong><span>This window is still connected to your signup.</span></div></> : <><CheckCircle2 size={18}/><div><strong>Email verified</strong><span>Signing you in and opening your workspace…</span></div></>}
+          {verificationState === 'expired' ? <><Mail size={18}/><div><strong>This link has expired</strong><span>Start again to receive a new one.</span></div></> : verificationState === 'waiting' ? <><Loader2 className="spin" size={18}/><div><strong>Waiting for verification</strong><span>This window is still connected to your signup.</span></div></> : <><CheckCircle2 size={18}/><div><strong>Email verified</strong><span>Signing you in and opening your workspace…</span></div></>}
         </div>
         <div className="verification-note"><ShieldCheck size={16}/><span>For security, the verification session expires after 30 minutes.</span></div>
         {verificationState === 'expired' && <button className="button-primary" type="button" onClick={() => { setMode('register'); setMessage('Start a new signup to receive another verification link.'); }}>Start again <ArrowRight size={15}/></button>}
@@ -205,14 +211,15 @@ export default function LoginPage() {
 
   return <main className="auth-page">
     <div className="auth-panel">
-      <a className="brand" href="/"><span className="brand-mark">DF</span> detailflow</a>
+      <Link className="brand" href="/"><span className="brand-mark">DF</span> detailflow</Link>
       <div className="kicker"><span /> business access</div>
-      {mode === 'register' && <div className="field"><label htmlFor="fullName">Your name</label><input id="fullName" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" required minLength={2} /></div>}
       <h1>{mode === 'register' ? <>Create your<br/>workspace.</> : 'Welcome back.'}</h1>
       <p className="auth-copy">{mode === 'register' ? 'Create your account, verify your email, and set up your detailing business.' : 'Sign in to manage leads, quotes, customers, and payments.'}</p>
       <form onSubmit={submit}>
+        {mode === 'register' && <div className="field"><label htmlFor="fullName">Your name</label><input id="fullName" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" required minLength={2} /></div>}
         <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
         <div className="field"><label htmlFor="password">Password</label><input id="password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
+        {mode === 'login' && <Link className="auth-switch" style={{ marginTop: 0 }} href="/reset-password">Forgot your password?</Link>}
         {message && <p role="alert" className="auth-message">{message}</p>}
         <button className="button-primary" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'register' ? <>Create account <ArrowRight size={15}/></> : <>Sign in <ArrowRight size={15}/></>}</button>
       </form>

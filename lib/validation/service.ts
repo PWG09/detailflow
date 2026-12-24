@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const price = z.coerce.number({ invalid_type_error: 'Enter a price.' })
+const price = z.coerce.number({ error: 'Enter a price.' })
   .finite()
   .min(0, 'Prices cannot be negative.')
   .max(1_000_000, 'Price is too large.')
