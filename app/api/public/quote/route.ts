@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   }
   const declaredLength = Number(request.headers.get('content-length') || 0);
   if (declaredLength > MAX_TOTAL_PHOTO_BYTES + 1024 * 1024) {
-    return NextResponse.json({ error: 'Your photos are too large. Please keep the total upload under 30 MB.' }, { status: 413 });
+    return NextResponse.json({ error: 'Your photos are too large. Please keep the total upload under 4 MB.' }, { status: 413 });
   }
 
   let formData: FormData;
@@ -67,10 +67,10 @@ export async function POST(request: Request) {
   const photos = formData.getAll('photos').filter((value): value is File => value instanceof File && value.size > 0);
   if (photos.length > MAX_LEAD_PHOTOS) return NextResponse.json({ error: `Please upload no more than ${MAX_LEAD_PHOTOS} photos.` }, { status: 400 });
   const totalPhotoBytes = photos.reduce((sum, photo) => sum + photo.size, 0);
-  if (totalPhotoBytes > MAX_TOTAL_PHOTO_BYTES) return NextResponse.json({ error: 'Your photos are too large. Please keep the total upload under 30 MB.' }, { status: 413 });
+  if (totalPhotoBytes > MAX_TOTAL_PHOTO_BYTES) return NextResponse.json({ error: 'Your photos are too large. Please keep the total upload under 4 MB.' }, { status: 413 });
   const validatedPhotos: { bytes: Uint8Array; kind: ImageKind }[] = [];
   for (const photo of photos) {
-    if (photo.size > MAX_PHOTO_BYTES) return NextResponse.json({ error: 'Each photo must be smaller than 10 MB.' }, { status: 413 });
+    if (photo.size > MAX_PHOTO_BYTES) return NextResponse.json({ error: 'Each photo must be smaller than 4 MB.' }, { status: 413 });
     const bytes = new Uint8Array(await photo.arrayBuffer());
     const kind = sniffImage(bytes);
     if (!kind) return NextResponse.json({ error: 'Only JPG and PNG photos are accepted.' }, { status: 400 });

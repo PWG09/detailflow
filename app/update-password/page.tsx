@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
@@ -37,8 +38,8 @@ export default function UpdatePasswordPage() {
     setBusy(false);
   }
 
-  return <main className="auth-page"><div className="auth-panel"><a className="brand" href="/"><span className="brand-mark">DF</span> detailflow</a><div className="kicker"><span /> account access</div><h1>Choose a new password.</h1>
+  return <main className="auth-page"><div className="auth-panel"><Link className="brand" href="/"><span className="brand-mark">DF</span> detailflow</Link><div className="kicker"><span /> account access</div><h1>Choose a new password.</h1>
     {ready === false && <p role="alert" className="auth-message">This link is invalid or has expired. Request a new password reset link or ask your business owner to resend the invitation.</p>}
-    {done ? <><p role="status" className="auth-message">{message}</p><a className="button-primary" href="/dashboard">Open DetailFlow</a></> : <form onSubmit={submit}><div className="field"><label htmlFor="password">New password</label><input id="password" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required /></div>{message && <p role="status" className="auth-message">{message}</p>}<button className="button-primary" type="submit" disabled={busy || ready !== true}>{busy ? 'Saving...' : 'Save password'}</button></form>}
-    <a className="auth-switch" href="/login">Back to login</a></div></main>;
+    {done ? <><p role="status" className="auth-message">{message}</p><Link className="button-primary" href="/dashboard">Open DetailFlow</Link></> : <form onSubmit={submit}><div className="field"><label htmlFor="password">New password</label><input id="password" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required /></div>{message && <p role="status" className="auth-message">{message}</p>}<button className="button-primary" type="submit" disabled={busy || ready !== true}>{busy ? 'Saving...' : 'Save password'}</button></form>}
+    <Link className="auth-switch" href="/login">Back to login</Link></div></main>;
 }
